@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: uid
+    // Fields:
+    //   - uid: string (required) - User ID
+    //   - email: string (required, email) - User email
+    //   - displayName: string (optional) - User display name
+    //   - organization: string (optional) - User organization
+    //   - role: string (enum: admin, member) - User role
+    //   - createdAt: timestamp (optional) - Creation timestamp
+    //
+    // Collection: assets
+    // Document ID: assetId
+    // Fields:
+    //   - id: string (required) - Asset ID
+    //   - name: string (required) - Asset name
+    //   - url: string (required, uri) - Asset URL
+    //   - uploadedBy: string (required) - UID of uploader
+    //   - uploadTimestamp: timestamp (required) - Upload timestamp
+    //   - status: string (enum: Secure, Investigating, Violation Found) - Asset status
+    //   - similarityScore: number (optional) - Similarity score
+    //   - forensicReport: string (optional) - Forensic report text
+    //
+    // Collection: violations
+    // Document ID: violationId
+    // Fields:
+    //   - id: string (required) - Violation ID
+    //   - assetId: string (required) - Asset ID
+    //   - timestamp: timestamp (required) - Violation timestamp
+    //   - severity: string (enum: Low, Medium, High, Critical) - Violation severity
+    //   - details: string (optional) - Violation details
+    //   - originalImageUrl: string (optional, uri) - Original image URL
+    //   - stolenImageUrl: string (optional, uri) - Stolen image URL
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "soumilsrivastava2020@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid is string &&
+             data.email is string &&
+             (!('role' in data) || data.role in ['admin', 'member']);
+    }
+
+    function isValidAsset(data) {
+      return data.keys().hasAll(['id', 'name', 'url', 'uploadedBy', 'uploadTimestamp', 'status']) &&
+             data.id is string &&
+             data.name is string &&
+             data.url is string &&
+             data.uploadedBy is string &&
+             data.status in ['Secure', 'Investigating', 'Violation Found'];
+    }
+
+    function isValidViolation(data) {
+      return data.keys().hasAll(['id', 'assetId', 'timestamp', 'severity']) &&
+             data.id is string &&
+             data.assetId is string &&
+             data.severity in ['Low', 'Medium', 'High', 'Critical'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if (isOwner(userId) || isAdmin()) && isValidUser(request.resource.data);
+    }
+
+    match /assets/{assetId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidAsset(request.resource.data);
+      allow update: if isAuthenticated() && isValidAsset(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /violations/{violationId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidViolation(request.resource.data);
+      allow update: if isAuthenticated() && isValidViolation(request.resource.data);
+      allow delete: if isAdmin();
+    }
+  }
+}

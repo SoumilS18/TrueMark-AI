@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-alabaster: #F7F7F2;
+  --color-forest: #0B3D2E;
+  --color-slate-grey: #708090;
+  --color-charcoal: #121212;
+  --color-volt: #CEFF00;
+  --color-slate-slate: #1E1E1E;
+}
+
+@layer base {
+  body {
+    @apply transition-colors duration-300 font-sans antialiased;
+    @apply bg-alabaster text-slate-900 selection:bg-forest/20 selection:text-forest;
+  }
+
+  .dark body {
+    @apply bg-charcoal text-white selection:bg-volt selection:text-black;
+  }
+
+  /* Remove default blue highlights and focus rings */
+  * {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-forest/50 transition-all duration-300;
+  }
+
+  .dark * {
+    @apply focus-visible:ring-volt/50;
+  }
+
+  input, textarea, button {
+    @apply outline-none;
+  }
+}
+
+@utility theme-panel {
+  @apply bg-white border border-neutral-200 shadow-sm rounded-2xl transition-all duration-300 hover:scale-[1.01] hover:shadow-md;
+  .dark & {
+    @apply bg-slate-slate border-neutral-800 shadow-none hover:scale-[1.01];
+  }
+}
+
+@utility theme-card {
+  @apply theme-panel p-6;
+}
+
+@utility theme-btn-primary {
+  @apply bg-forest text-white hover:bg-forest/90 transition-all px-6 py-3 rounded-xl font-semibold hover:scale-[1.02] active:scale-[0.98] shadow-sm;
+  .dark & {
+    @apply bg-volt text-black hover:bg-volt/90 rounded-xl font-bold uppercase tracking-tight hover:scale-[1.02] active:scale-[0.98] shadow-none;
+  }
+}
+
+@utility theme-text-accent {
+  @apply text-forest;
+  .dark & {
+    @apply text-volt;
+  }
+}
+
+@utility theme-border {
+  @apply border-black/5;
+  .dark & {
+    @apply border-volt;
+  }
+}
+
+@utility glass-effect {
+  @apply bg-white/70 backdrop-blur-md border border-white/20;
+  .dark & {
+    @apply bg-white/10 backdrop-blur-lg border border-white/10;
+  }
+}
+
+@utility terminal-window {
+  @apply bg-slate-slate font-mono text-sm p-8 rounded-xl border border-black/5 shadow-2xl;
+  .dark & {
+    @apply bg-slate-slate font-mono text-sm p-8 rounded-none border-2 border-volt shadow-none;
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Organization user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "organization": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "MediaAsset": {
+      "title": "Media Asset",
+      "description": "Uploaded media metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "uploadedBy": { "type": "string" },
+        "uploadTimestamp": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Secure", "Investigating", "Violation Found"] },
+        "similarityScore": { "type": "number" },
+        "forensicReport": { "type": "string" }
+      },
+      "required": ["id", "name", "url", "uploadedBy", "uploadTimestamp", "status"]
+    },
+    "ViolationLog": {
+      "title": "Violation Log",
+      "description": "Details of detected violations",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "assetId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "severity": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "details": { "type": "string" },
+        "originalImageUrl": { "type": "string", "format": "uri" },
+        "stolenImageUrl": { "type": "string", "format": "uri" }
+      },
+      "required": ["id", "assetId", "timestamp", "severity"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/assets/{assetId}": {
+      "schema": "MediaAsset",
+      "description": "Tracked media assets"
+    },
+    "/violations/{violationId}": {
+      "schema": "ViolationLog",
+      "description": "Violation logs"
+    }
+  }
+}

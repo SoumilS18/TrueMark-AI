@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "TrueMark Lens",
+  "version": "1.0",
+  "permissions": [
+    "contextMenus",
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
